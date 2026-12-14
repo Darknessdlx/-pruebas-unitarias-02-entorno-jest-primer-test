@@ -1,27 +1,23 @@
-import { Request, Response } from 'express';
+import { Request, Response } from "express";
+import { obtenerTodasLasTareas, crearTarea } from "../services/tareas.service";
 
-const tareas = [
-  { id: 1, titulo: "Estudiar pruebas", completada: false },
-  { id: 2, titulo: "Hacer ejercicio", completada: true },
-];
-
-export function obtenerTareas(req: Request, res: Response) {
-  res.json(tareas);
+export function getTareas(req: Request, res: Response): void {
+  res.json(obtenerTodasLasTareas());
 }
 
-export function crearTarea(req: Request, res: Response) {
-  const { titulo, completada } = req.body ?? {};
+export function postTarea(req: Request, res: Response): void {
+  const { titulo, descripcion } = req.body;
 
-  if (!titulo || typeof titulo !== 'string' || titulo.trim() === '') {
-    return res.status(400).json({ error: 'El título es obligatorio' });
+  if (!titulo || !descripcion) {
+    res.status(400).json({ mensaje: "Faltan campos obligatorios" });
+    return;
   }
 
-  const nuevaTarea = {
-    id: tareas.length > 0 ? tareas[tareas.length - 1].id + 1 : 1,
-    titulo: titulo.trim(),
-    completada: typeof completada === 'boolean' ? completada : false,
-  };
+  const nueva = crearTarea({
+    titulo,
+    descripcion,
+    completada: false,
+  });
 
-  tareas.push(nuevaTarea);
-  return res.status(201).json(nuevaTarea);
+  res.status(201).json(nueva);
 }
